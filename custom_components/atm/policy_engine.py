@@ -263,14 +263,19 @@ def resolve_service_targets(
     device_id: str | list[str] | None = None,
     area_id: str | list[str] | None = None,
     service_domain: str,
+    service: str = "",
     token: TokenRecord,
     hass: HomeAssistant,
 ) -> tuple[list[str], int]:
-    """Resolve service call targets to a WRITE-permitted, deduplicated entity_id list.
+    """Resolve service call targets to a permitted, deduplicated entity_id list.
 
     Returns (permitted_entities, raw_count) where raw_count is the number of
     candidate entities before permission filtering. This avoids a second call to
     expand_service_targets just to populate X-ATM-Entities-Requested.
+
+    Entities with WRITE permission are always included. Entities with READ
+    permission are included only when the service key (domain/service) appears
+    in the token's read_service_allowlist.
 
     Raises:
         EntityCreationNotPermitted: if an explicit entity_id is not in the entity registry.
@@ -299,14 +304,21 @@ def resolve_service_targets(
 
     raw_count = len(candidates)
 
-    # Deduplicate while preserving order, then filter to WRITE-permitted entities
+    # Determine if READ entities are eligible for this service call
+    service_key = f"{service_domain}/{service}" if service else ""
+    allow_read = service_key in (token.read_service_allowlist or [])
+
+    # Deduplicate while preserving order, then filter by permission
     seen: set[str] = set()
     permitted: list[str] = []
     for eid in candidates:
         if eid in seen:
             continue
         seen.add(eid)
-        if resolve(eid, token, hass) == Permission.WRITE:
+        perm = resolve(eid, token, hass)
+        if perm == Permission.WRITE:
+            permitted.append(eid)
+        elif perm == Permission.READ and allow_read:
             permitted.append(eid)
 
     return permitted, raw_count

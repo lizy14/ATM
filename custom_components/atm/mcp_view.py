@@ -1998,6 +1998,7 @@ async def _execute_call_service(
             device_id=device_id,
             area_id=area_id,
             service_domain=domain,
+            service=service,
             token=token,
             hass=hass,
         )
@@ -4624,7 +4625,8 @@ async def _tool_dry_run_service(
     try:
         permitted, requested = resolve_service_targets(
             entity_id=args.get("entity_id"), device_id=args.get("device_id"),
-            area_id=args.get("area_id"), service_domain=domain, token=token, hass=hass,
+            area_id=args.get("area_id"), service_domain=domain, service=service,
+            token=token, hass=hass,
         )
     except EntityCreationNotPermitted:
         permitted, requested = [], 0

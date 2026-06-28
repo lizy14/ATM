@@ -140,6 +140,7 @@ class TokenRecord:
     cap_backup: str = CAP_DENY
     cap_filesystem: str = CAP_DENY
     cap_yaml_edit: str = CAP_DENY
+    read_service_allowlist: list[str] = field(default_factory=list)
     persona: str = PERSONA_CUSTOM
     permissions: PermissionTree = field(default_factory=PermissionTree)
 
@@ -162,6 +163,7 @@ class TokenRecord:
             "announce_all_tools": self.announce_all_tools,
             "rate_limit_requests": self.rate_limit_requests,
             "rate_limit_burst": self.rate_limit_burst,
+            "read_service_allowlist": self.read_service_allowlist,
             "persona": self.persona,
             "permissions": self.permissions.to_dict(),
         }
@@ -203,6 +205,7 @@ class TokenRecord:
             announce_all_tools=data.get("announce_all_tools", False),
             rate_limit_requests=data.get("rate_limit_requests", DEFAULT_RATE_LIMIT_REQUESTS),
             rate_limit_burst=data.get("rate_limit_burst", DEFAULT_RATE_LIMIT_BURST),
+            read_service_allowlist=data.get("read_service_allowlist", []),
             persona=persona,
             updated_at=_parse_dt(data.get("updated_at")),
             permissions=PermissionTree.from_dict(data.get("permissions", {})),
@@ -536,6 +539,7 @@ class TokenStore:
             "announce_all_tools",
             "rate_limit_requests",
             "rate_limit_burst",
+            "read_service_allowlist",
             "persona",
         }
         cap_fields = set(CAPABILITY_NAMES)
