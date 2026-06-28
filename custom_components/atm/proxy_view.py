@@ -254,6 +254,7 @@ class ATMServiceView(HomeAssistantView):
                 device_id=device_id,
                 area_id=area_id,
                 service_domain=domain,
+                service=service,
                 token=token,
                 hass=hass,
             )

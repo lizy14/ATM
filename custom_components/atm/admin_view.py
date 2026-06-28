@@ -515,10 +515,15 @@ class ATMAdminTokenView(HomeAssistantView):
             allowed_keys = {
                 "name", "pass_through", "use_assist_exposure", "announce_all_tools",
                 "rate_limit_requests", "rate_limit_burst", "persona",
+                "read_service_allowlist",
             } | set(CAPABILITY_NAMES)
             patchable = {k: v for k, v in body.items() if k in allowed_keys}
             if "announce_all_tools" in patchable and not isinstance(patchable["announce_all_tools"], bool):
                 return _err("invalid_request", "announce_all_tools must be a boolean.", 400, rid)
+            if "read_service_allowlist" in patchable:
+                val = patchable["read_service_allowlist"]
+                if not isinstance(val, list) or not all(isinstance(s, str) for s in val):
+                    return _err("invalid_request", "read_service_allowlist must be a list of strings.", 400, rid)
             for cap_name in set(CAPABILITY_NAMES) & patchable.keys():
                 value = patchable[cap_name]
                 if value not in CAP_MODES:
